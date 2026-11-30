@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Estudiantes</title>
+    <!-- CSS de Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-4">
+
+    <!-- CABECERA Y ESTADO DE SESIÓN -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Catálogo de Estudiantes</h1>
+        <div>
+            {% if user.is_authenticated %}
+                <span class="me-2">Hola, <strong>{{ user.username }}</strong></span>
+                <a href="{% url 'web_crear_estudiante' %}" class="btn btn-success">+ Nuevo Estudiante</a>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger ms-2">Cerrar Sesión</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary">Iniciar Sesión</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- BLOQUE DE MENSAJES FLASH DE RETROALIMENTACIÓN -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- TABLA DE ESTUDIANTES -->
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-hover align-middle mb-0 bg-white">
+            <thead class="table-dark">
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Nombre Completo</th>
+                    <th>Correo Electrónico</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for estudiante in estudiantes %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ estudiante.matricula }}</span></td>
+                        <td><strong>{{ estudiante.nombre }} {{ estudiante.apellido }}</strong></td>
+                        <td>{{ estudiante.email }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'web_detalle_estudiante' estudiante.id %}" class="btn btn-sm btn-info text-white">Detalle</a>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'web_editar_estudiante' estudiante.id %}" class="btn btn-sm btn-warning">Editar</a>
+                                <a href="{% url 'web_eliminar_estudiante' estudiante.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">No hay estudiantes registrados en el sistema.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- NAVEGACIÓN DE PAGINACIÓN DE BOOTSTRAP (RETO 1) -->
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Script de JS de Bootstrap para cerrar alertas -->
+    <script src="[suspicious link removed]"></script>
+</body>
+</html>

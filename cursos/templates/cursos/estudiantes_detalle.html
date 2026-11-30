@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Estudiante</title>
+    <!-- CSS de Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-4">
+
+    <!-- BLOQUE DE MENSAJES FLASH -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- TARJETA DE INFORMACIÓN DEL ESTUDIANTE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">{{ estudiante.nombre }} {{ estudiante.apellido }}</h3>
+            <span class="badge bg-light text-dark fs-6">Matrícula: {{ estudiante.matricula }}</span>
+        </div>
+        <div class="card-body">
+            <p class="card-text"><strong>Correo Electrónico:</strong> {{ estudiante.email }}</p>
+            
+            <hr>
+
+            <!-- LISTADO DE CURSOS INSCRITOS (Relación N:M ManyToManyField) -->
+            <h4 class="text-primary mt-3">Cursos Inscritos (ManyToManyField)</h4>
+            <ul class="list-group mt-2">
+                {% for curso in estudiante.cursos.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><strong>{{ curso.nombre }}</strong> (Código: {{ curso.codigo }})</span>
+                        <span class="badge bg-info text-white">Profesor: {{ curso.profesor.nombre }}</span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Este estudiante aún no está inscrito en ningún curso.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <a href="{% url 'web_lista_estudiantes' %}" class="btn btn-secondary">Volver al Catálogo</a>
+            <div>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'web_editar_estudiante' estudiante.id %}" class="btn btn-warning">Editar</a>
+                    <a href="{% url 'web_eliminar_estudiante' estudiante.id %}" class="btn btn-danger">Eliminar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de JS de Bootstrap -->
+    <script src="[suspicious link removed]"></script>
+</body>
+</html>
